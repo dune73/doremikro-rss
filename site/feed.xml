@@ -1,0 +1,39 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rss xmlns:atom="http://www.w3.org/2005/Atom" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" version="2.0">
+  <channel>
+    <title>Do Re Mikro – Klassik für Kinder (inoffizieller Feed)</title>
+    <link>https://www.br.de/kinder/hoeren/doremikro/index.html</link>
+    <description>Inoffizielle Übersicht der drei neuesten auf BR Kinder verfügbaren Do Re Mikro-Sendungen. Audios: Bayerischer Rundfunk.</description>
+    <language>de-DE</language>
+    <copyright>Audios: Bayerischer Rundfunk</copyright>
+    <itunes:author>Bayerischer Rundfunk / BR-KLASSIK</itunes:author>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:category text="Kids &amp; Family" />
+    <atom:link href="https://dune73.github.io/doremikro-rss/feed.xml" rel="self" type="application/rss+xml" />
+    <lastBuildDate>Sun, 06 Dec 2026 00:00:00 +0100</lastBuildDate>
+    <item>
+      <title>Der Sonntag!</title>
+      <link>https://www.br.de/kinder/hoeren/doremikro/der-sonntag-doremikro-do-re-mikro-100.html</link>
+      <description>Do Re Mikro – Der Sonntag!. Sendung vom 06.12.2026. Informationen und Originalaudio beim BR.</description>
+      <guid isPermaLink="true">https://www.br.de/kinder/hoeren/doremikro/der-sonntag-doremikro-do-re-mikro-100.html</guid>
+      <pubDate>Sun, 06 Dec 2026 00:00:00 +0100</pubDate>
+      <enclosure url="https://cdn-storage.br.de/cc/dc/ccdc2858-133c-4061-9d10-ebe2f9b08144/ccdc2858-133c-4061-9d10-ebe2f9b08144_2.mp3" length="52635693" type="audio/mpeg" />
+    </item>
+    <item>
+      <title>Schraube locker!</title>
+      <link>https://www.br.de/kinder/hoeren/doremikro/schraube-locker-doremikro-do-re-mikro-100.html</link>
+      <description>Do Re Mikro – Schraube locker!. Sendung vom 29.11.2026. Informationen und Originalaudio beim BR.</description>
+      <guid isPermaLink="true">https://www.br.de/kinder/hoeren/doremikro/schraube-locker-doremikro-do-re-mikro-100.html</guid>
+      <pubDate>Sun, 29 Nov 2026 00:00:00 +0100</pubDate>
+      <enclosure url="https://cdn-storage.br.de/aa/73/aa734f31-9cc5-431f-ad7a-3e7fbc56b3f6/aa734f31-9cc5-431f-ad7a-3e7fbc56b3f6_2.mp3" length="53042349" type="audio/mpeg" />
+    </item>
+    <item>
+      <title>TrÃ¤ume und WÃ¼nsche</title>
+      <link>https://www.br.de/kinder/hoeren/doremikro/traeume-und-wuensche-100.html</link>
+      <description>Do Re Mikro – TrÃ¤ume und WÃ¼nsche. Sendung vom 22.11.2026. Informationen und Originalaudio beim BR.</description>
+      <guid isPermaLink="true">https://www.br.de/kinder/hoeren/doremikro/traeume-und-wuensche-100.html</guid>
+      <pubDate>Sun, 22 Nov 2026 00:00:00 +0100</pubDate>
+      <enclosure url="https://cdn-storage.br.de/1a/45/1a450ca8-03e0-4e24-b6a7-68152ba92943/1a450ca8-03e0-4e24-b6a7-68152ba92943_2.mp3" length="52128429" type="audio/mpeg" />
+    </item>
+  </channel>
+</rss>
