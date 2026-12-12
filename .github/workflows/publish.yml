@@ -1,0 +1,63 @@
+name: Update and publish Do Re Mikro RSS
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 5,17 * * *'
+  push:
+    branches: [main]
+    paths:
+      - update_feed.py
+      - requirements.txt
+      - .github/workflows/publish.yml
+      - tests/**
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+      pages: read
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/configure-pages@v5
+        id: pages
+      - run: python -m pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -v
+      - name: Fetch and validate three latest episodes
+        env:
+          BASE_URL: ${{ steps.pages.outputs.base_url }}
+        run: python update_feed.py --feed-url "${BASE_URL%/}/feed.xml"
+      - name: Save feed in repository when changed
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add site/feed.xml
+          if ! git diff --cached --quiet; then
+            git commit -m 'Update Do Re Mikro RSS'
+            git push
+          fi
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
