@@ -1,8 +1,14 @@
 name: Update and publish Do Re Mikro RSS
 on:
   workflow_dispatch:
+    inputs:
+      episode_count:
+        description: 'Number of episodes (blank = repository default)'
+        required: false
+        type: string
+        default: ''
   schedule:
-    - cron: '23 5,17 * * *'
+    - cron: '23 5 * * *'
   push:
     branches: [main]
     paths:
@@ -20,44 +26,191 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
+env:
+  PYTHONUNBUFFERED: '1'
+
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     permissions:
       contents: write
       pages: read
+    defaults:
+      run:
+        shell: bash
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-python@v5
+      - name: Initialize diagnostics
+        id: init
+        env:
+          EPISODE_COUNT: ${{ inputs.episode_count || vars.EPISODE_COUNT || '3' }}
+          MANUAL_COUNT: ${{ inputs.episode_count }}
+          REPOSITORY_COUNT: ${{ vars.EPISODE_COUNT }}
+        run: |
+          set -euo pipefail
+          DIAGNOSTICS_DIR="$RUNNER_TEMP/doremikro-diagnostics"
+          mkdir -p "$DIAGNOSTICS_DIR"
+          printf "DIAGNOSTICS_DIR=%s\n" "$DIAGNOSTICS_DIR" >> "$GITHUB_ENV"
+          {
+            echo "Do Re Mikro RSS build: $(date -u +%FT%TZ)"
+            printf 'Event=%s Ref=%s Commit=%s Run=%s Attempt=%s\n' "$GITHUB_EVENT_NAME" "$GITHUB_REF" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+            printf 'Runner=%s %s\n' "$RUNNER_OS" "$RUNNER_ARCH"
+            printf 'Requested episode count: %q\n' "$EPISODE_COUNT"
+            if [[ -n "$MANUAL_COUNT" ]]; then
+              echo 'Count source: manual workflow input'
+            elif [[ -n "$REPOSITORY_COUNT" ]]; then
+              echo 'Count source: repository variable EPISODE_COUNT'
+            else
+              echo 'Count source: default (3)'
+            fi
+            if [[ ! "$EPISODE_COUNT" =~ ^[0-9]+$ || ! "$EPISODE_COUNT" =~ [1-9] ]]; then
+              echo '::error::EPISODE_COUNT must be a positive integer. Check the repository variable or manual input.'
+              exit 1
+            fi
+          } 2>&1 | tee "$DIAGNOSTICS_DIR/configuration.log"
+      - name: Check out repository
+        id: checkout
+        uses: actions/checkout@v6
+      - name: Set up Python 3.12
+        id: python
+        uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - uses: actions/configure-pages@v5
+      - name: Configure GitHub Pages
         id: pages
-      - run: python -m pip install -r requirements.txt
-      - run: python -m unittest discover -s tests -v
-      - name: Fetch and validate three latest episodes
+        uses: actions/configure-pages@v5
+      - name: Install and report dependencies
+        id: dependencies
+        run: |
+          set -euo pipefail
+          {
+            python --version
+            python -m pip --version
+            python -m pip install -r requirements.txt
+            python -m pip check
+            python -m pip list
+          } 2>&1 | tee "$DIAGNOSTICS_DIR/dependencies.log"
+      - name: Run unit and integration tests
+        id: tests
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests -v 2>&1 | tee "$DIAGNOSTICS_DIR/tests.log"
+      - name: Fetch and validate latest episodes (debug logging)
+        id: fetch
         env:
           BASE_URL: ${{ steps.pages.outputs.base_url }}
-        run: python update_feed.py --feed-url "${BASE_URL%/}/feed.xml"
-      - name: Save feed in repository when changed
+          EPISODE_COUNT: ${{ inputs.episode_count || vars.EPISODE_COUNT || '3' }}
         run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add site/feed.xml
-          if ! git diff --cached --quiet; then
-            git commit -m 'Update Do Re Mikro RSS'
-            git push
-          fi
-      - uses: actions/upload-pages-artifact@v4
+          set -euo pipefail
+          {
+            printf 'Pages base URL: %q\n' "$BASE_URL"
+            printf 'Requested episodes: %q\n' "$EPISODE_COUNT"
+            if [[ "$BASE_URL" != https://* ]]; then
+              echo '::error::GitHub Pages did not return an HTTPS base URL. Check Settings > Pages > Source = GitHub Actions.'
+              exit 1
+            fi
+            python -u update_feed.py --feed-url "${BASE_URL%/}/feed.xml" --episodes "$EPISODE_COUNT" --debug
+            echo 'Feed generated successfully:'
+            ls -lh site/feed.xml
+            sha256sum site/feed.xml
+          } 2>&1 | tee "$DIAGNOSTICS_DIR/feed.log"
+      - name: Save feed in repository when changed
+        id: commit
+        run: |
+          set -euo pipefail
+          {
+            echo 'Preparing feed commit'
+            git status --short
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add site/feed.xml
+            if ! git diff --cached --quiet; then
+              git diff --cached --stat
+              git commit -m 'Update Do Re Mikro RSS'
+              echo 'Pushing feed to the repository'
+              git push
+            else
+              echo 'Feed unchanged; no commit needed'
+            fi
+          } 2>&1 | tee "$DIAGNOSTICS_DIR/git.log"
+      - name: Upload Pages artifact
+        id: pages_artifact
+        uses: actions/upload-pages-artifact@v4
         with:
           path: site
+      - name: Upload diagnostic logs (even on failure)
+        id: diagnostics
+        if: ${{ always() && !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: doremikro-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/doremikro-diagnostics
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Write build summary
+        if: ${{ always() }}
+        env:
+          EPISODE_COUNT: ${{ inputs.episode_count || vars.EPISODE_COUNT || '3' }}
+          INIT: ${{ steps.init.outcome }}
+          CHECKOUT: ${{ steps.checkout.outcome }}
+          PYTHON: ${{ steps.python.outcome }}
+          PAGES: ${{ steps.pages.outcome }}
+          DEPS: ${{ steps.dependencies.outcome }}
+          TESTS: ${{ steps.tests.outcome }}
+          FETCH: ${{ steps.fetch.outcome }}
+          COMMIT: ${{ steps.commit.outcome }}
+          ARTIFACT: ${{ steps.pages_artifact.outcome }}
+          DIAGNOSTICS: ${{ steps.diagnostics.outcome }}
+        run: |
+          {
+            echo '## Do Re Mikro RSS build'
+            if [[ "$EPISODE_COUNT" =~ ^[0-9]+$ ]]; then
+              printf 'Requested episode count: **%s**\n\n' "$EPISODE_COUNT"
+            else
+              echo 'Invalid episode count; see configuration logs.'
+            fi
+            echo '| Step | Outcome |'
+            echo '| --- | --- |'
+            printf '| Configuration | %s |\n' "$INIT"
+            printf '| Checkout | %s |\n' "$CHECKOUT"
+            printf '| Python setup | %s |\n' "$PYTHON"
+            printf '| Configure Pages | %s |\n' "$PAGES"
+            printf '| Dependencies | %s |\n' "$DEPS"
+            printf '| Tests | %s |\n' "$TESTS"
+            printf '| Fetch and generate | %s |\n' "$FETCH"
+            printf '| Commit and push | %s |\n' "$COMMIT"
+            printf '| Pages artifact | %s |\n' "$ARTIFACT"
+            printf '| Diagnostic logs | %s |\n' "$DIAGNOSTICS"
+            echo
+            echo 'Open the failed step for its full output. Download the **doremikro-diagnostics** artifact for the configuration, dependency, test, feed and Git logs that were generated.'
+            if [[ "$FETCH" != success ]]; then
+              echo 'Feed was not successfully generated. Check configuration.log and feed.log (if reached).'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/deploy-pages@v4
+      - name: Deploy feed to GitHub Pages
+        uses: actions/deploy-pages@v4
         id: deployment
+      - name: Write deployment summary
+        if: ${{ always() }}
+        env:
+          OUTCOME: ${{ steps.deployment.outcome }}
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          {
+            echo '## GitHub Pages deployment'
+            printf 'Deployment outcome: **%s**\n\n' "$OUTCOME"
+            if [[ "$OUTCOME" == success && "$PAGE_URL" == https://* ]]; then
+              printf 'RSS feed: %s/feed.xml\n' "${PAGE_URL%/}"
+            else
+              echo 'Inspect the Deploy feed to GitHub Pages step for the actual deployment error.'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
