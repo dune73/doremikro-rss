@@ -2,6 +2,8 @@
 
 An unofficial rolling feed of a configurable number of the newest dated Do Re Mikro broadcasts listed on the [BR Kinder homepage](https://www.br.de/kinder/hoeren/doremikro/index.html) and, if needed, the [official BR archive](https://www.br.de/kinder/hoeren/doremikro/doremikro-zum-nachhoeren-archiv-100.html). MP3 files remain on BR's servers. No audio is copied or stored in GitHub. Check BR's terms and applicable rights before distributing the feed publicly; this project is not affiliated with BR.
 
+The RSS feed is published at: https://dune73.github.io/doremikro-rss/feed.xml
+
 ## Publish with GitHub Pages
 
 1. Create a public repository named `doremikro-rss` at https://github.com/new. Choose an empty repository, without an initial README.
