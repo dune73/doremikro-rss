@@ -3,7 +3,7 @@
   <channel>
     <title>Do Re Mikro – Klassik für Kinder (inoffizieller Feed)</title>
     <link>https://www.br.de/kinder/hoeren/doremikro/index.html</link>
-    <description>Inoffizielle Übersicht der neuesten auf BR Kinder verfügbaren Do Re Mikro-Sendungen (3). Audios: Bayerischer Rundfunk.</description>
+    <description>Inoffizielle Übersicht der neuesten auf BR Kinder verfügbaren Do Re Mikro-Sendungen (6). Audios: Bayerischer Rundfunk.</description>
     <language>de-DE</language>
     <copyright>Audios: Bayerischer Rundfunk</copyright>
     <itunes:author>Bayerischer Rundfunk / BR-KLASSIK</itunes:author>
@@ -28,12 +28,36 @@
       <enclosure url="https://cdn-storage.br.de/aa/73/aa734f31-9cc5-431f-ad7a-3e7fbc56b3f6/aa734f31-9cc5-431f-ad7a-3e7fbc56b3f6_2.mp3" length="53042349" type="audio/mpeg" />
     </item>
     <item>
-      <title>TrÃ¤ume und WÃ¼nsche</title>
+      <title>Träume und Wünsche</title>
       <link>https://www.br.de/kinder/hoeren/doremikro/traeume-und-wuensche-100.html</link>
-      <description>Do Re Mikro – TrÃ¤ume und WÃ¼nsche. Sendung vom 22.11.2026. Informationen und Originalaudio beim BR.</description>
+      <description>Do Re Mikro – Träume und Wünsche. Sendung vom 22.11.2026. Informationen und Originalaudio beim BR.</description>
       <guid isPermaLink="true">https://www.br.de/kinder/hoeren/doremikro/traeume-und-wuensche-100.html</guid>
       <pubDate>Sun, 22 Nov 2026 00:00:00 +0100</pubDate>
       <enclosure url="https://cdn-storage.br.de/1a/45/1a450ca8-03e0-4e24-b6a7-68152ba92943/1a450ca8-03e0-4e24-b6a7-68152ba92943_2.mp3" length="52128429" type="audio/mpeg" />
+    </item>
+    <item>
+      <title>Live on stage in Freyung</title>
+      <link>https://www.br.de/kinder/hoeren/doremikro/live-on-stage-in-freyung-100.html</link>
+      <description>Do Re Mikro – Live on stage in Freyung. Sendung vom 15.11.2026. Informationen und Originalaudio beim BR.</description>
+      <guid isPermaLink="true">https://www.br.de/kinder/hoeren/doremikro/live-on-stage-in-freyung-100.html</guid>
+      <pubDate>Sun, 15 Nov 2026 00:00:00 +0100</pubDate>
+      <enclosure url="https://cdn-storage.br.de/38/d5/38d5cd21-517e-4997-a71b-77038664c86f/38d5cd21-517e-4997-a71b-77038664c86f_2.mp3" length="48658989" type="audio/mpeg" />
+    </item>
+    <item>
+      <title>Achtung! Extrem gefährlich</title>
+      <link>https://www.br.de/kinder/hoeren/doremikro/achtung-extrem-gefaehrlich-doremikro-do-re-mikro-100.html</link>
+      <description>Do Re Mikro – Achtung! Extrem gefährlich. Sendung vom 11.10.2026. Informationen und Originalaudio beim BR.</description>
+      <guid isPermaLink="true">https://www.br.de/kinder/hoeren/doremikro/achtung-extrem-gefaehrlich-doremikro-do-re-mikro-100.html</guid>
+      <pubDate>Sun, 11 Oct 2026 00:00:00 +0200</pubDate>
+      <enclosure url="https://cdn-storage.br.de/95/a6/95a6425f-7f1d-4350-9ac0-598eca6caaf4/95a6425f-7f1d-4350-9ac0-598eca6caaf4_2.mp3" length="53070765" type="audio/mpeg" />
+    </item>
+    <item>
+      <title>Auf der Bühne</title>
+      <link>https://www.br.de/kinder/hoeren/doremikro/auf-der-buehne-104.html</link>
+      <description>Do Re Mikro – Auf der Bühne. Sendung vom 04.10.2026. Informationen und Originalaudio beim BR.</description>
+      <guid isPermaLink="true">https://www.br.de/kinder/hoeren/doremikro/auf-der-buehne-104.html</guid>
+      <pubDate>Sun, 04 Oct 2026 00:00:00 +0200</pubDate>
+      <enclosure url="https://cdn-storage.br.de/4f/bd/4fbd954e-3306-4ab3-b52d-f949d4b55aad/4fbd954e-3306-4ab3-b52d-f949d4b55aad_2.mp3" length="53398700" type="audio/mpeg" />
     </item>
   </channel>
 </rss>
