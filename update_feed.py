@@ -14,7 +14,6 @@ from bs4 import BeautifulSoup
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
-DEFAULT_EPISODE_COUNT = 3
 SOURCE = 'https://www.br.de/kinder/hoeren/doremikro/index.html'
 DATE = re.compile(r'Do\s+Re\s+Mikro\s+am\s+(\d{1,2}\.\d{1,2}\.\d{2,4})\s*[:–-]?\s*(.*)', re.I)
 MP3 = re.compile(r'https?://[^\s<>"\'\\]+?\.mp3(?:\?[^\s<>"\'\\]*)?', re.I)
@@ -37,17 +36,7 @@ def page(s, url):
 def clean(t):
     return ' '.join(t.split())
 
-def positive_int(value):
-    try:
-        count = int(value)
-    except (TypeError, ValueError):
-        raise argparse.ArgumentTypeError('episode count must be a positive integer')
-    if count < 1:
-        raise argparse.ArgumentTypeError('episode count must be a positive integer')
-    return count
-
-def episode_links(raw, base=SOURCE, count=DEFAULT_EPISODE_COUNT):
-    count = positive_int(count)
+def episode_links(raw, base=SOURCE):
     soup = BeautifulSoup(raw, 'html.parser')
     found = {}
     for a in soup.find_all('a', href=True):
@@ -68,9 +57,9 @@ def episode_links(raw, base=SOURCE, count=DEFAULT_EPISODE_COUNT):
             if title and (url not in found or len(title) < len(found[url][1])):
                 found[url] = (dt, title, url)
             break
-    result = sorted(found.values(), key=lambda x: x[0], reverse=True)[:count]
-    if len(result) != count:
-        raise RuntimeError(f'Requested {count} dated Do Re Mikro episode links, found {len(result)}; lower the episode count or check BR page layout')
+    result = sorted(found.values(), key=lambda x: x[0], reverse=True)[:3]
+    if len(result) != 3:
+        raise RuntimeError(f'Expected three dated Do Re Mikro episode links, found {len(result)}; check BR page layout')
     return result
 
 def is_br_mp3(url):
@@ -139,7 +128,7 @@ def build(episodes, feed_url):
         ET.SubElement(parent, name, attrs).text = str(value)
     field(channel, 'title', 'Do Re Mikro – Klassik für Kinder (inoffizieller Feed)')
     field(channel, 'link', SOURCE)
-    field(channel, 'description', f'Inoffizielle Übersicht der neuesten auf BR Kinder verfügbaren Do Re Mikro-Sendungen ({len(episodes)}). Audios: Bayerischer Rundfunk.')
+    field(channel, 'description', 'Inoffizielle Übersicht der drei neuesten auf BR Kinder verfügbaren Do Re Mikro-Sendungen. Audios: Bayerischer Rundfunk.')
     field(channel, 'language', 'de-DE')
     field(channel, 'copyright', 'Audios: Bayerischer Rundfunk')
     field(channel, f'{{{ITUNES}}}author', 'Bayerischer Rundfunk / BR-KLASSIK')
@@ -163,16 +152,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--feed-url', required=True)
     parser.add_argument('--output', default='site/feed.xml')
-    parser.add_argument('--episodes', type=positive_int, default=DEFAULT_EPISODE_COUNT,
-                        help='Number of latest episodes to include (default: %(default)s)')
     args = parser.parse_args()
     if urlsplit(args.feed_url).scheme != 'https' or not urlsplit(args.feed_url).netloc:
         parser.error('--feed-url must be a public HTTPS URL')
     with session() as s:
         raw, base = page(s, SOURCE)
-        links = episode_links(raw, base, count=args.episodes)
+        links = episode_links(raw, base)
         episodes = [fetch_episode(s, *link) for link in links]
-    if len({x[3] for x in episodes}) != args.episodes:
+    if len({x[3] for x in episodes}) != 3:
         raise RuntimeError('Duplicate MP3 URLs; refusing to replace the feed')
     content = build(episodes, args.feed_url)
     ET.fromstring(content)

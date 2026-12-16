@@ -1,6 +1,6 @@
 # Do Re Mikro — unofficial RSS feed
 
-An unofficial rolling feed of a configurable number of the newest dated Do Re Mikro broadcasts listed on the [BR Kinder homepage](https://www.br.de/kinder/hoeren/doremikro/index.html). MP3 files remain on BR's servers. No audio is copied or stored in GitHub. Check BR's terms and applicable rights before distributing the feed publicly; this project is not affiliated with BR.
+An unofficial rolling feed of the three newest dated Do Re Mikro broadcasts listed on the [BR Kinder homepage](https://www.br.de/kinder/hoeren/doremikro/index.html). MP3 files remain on BR's servers. No audio is copied or stored in GitHub. Check BR's terms and applicable rights before distributing the feed publicly; this project is not affiliated with BR.
 
 ## Publish with GitHub Pages
 
@@ -26,29 +26,22 @@ Use your GitHub login or credential manager when prompted. Alternatively, use Gi
 
 ## Automation
 
-- Checks at 05:23 UTC each day (06:23 in Swiss winter; 07:23 in summer). Runs may be delayed by GitHub.
-- Finds dated episode links on the BR homepage, deduplicates and sorts them by broadcast date, and selects the configured number (default three). These are the latest *listed* full broadcasts, not necessarily all radio broadcasts.
+- Checks at 05:23 and 17:23 UTC each day (06:23 and 18:23 in Swiss winter; 07:23 and 19:23 in summer). Runs may be delayed by GitHub.
+- Finds dated episode links on the BR homepage, deduplicates and sorts them by broadcast date, and selects three. These are the latest *listed* full broadcasts, not necessarily all radio broadcasts.
 - Fetches each episode page and finds direct BR MP3 URLs. Reads exact byte lengths from HTTP HEAD or Range response headers, without downloading the full audio.
 - Generates RSS 2.0 with stable GUIDs based on the BR episode page URL, original audio links, broadcast dates (midnight Berlin time), basic descriptions, and the actual feed URL. Commits only when feed content changes and deploys only the `site` directory.
-- If fetching fails, fewer than the requested number of episodes can be identified, audio sizes cannot be verified, or the source appears older than the existing feed, the run fails before publishing. The previously deployed feed remains online.
+- If fetching fails, fewer than three episodes can be identified, audio sizes cannot be verified, or the source appears older than the existing feed, the run fails before publishing. The previously deployed feed remains online.
 - If BR changes its HTML layout or removes its downloads, the parser may need adjustment. BR can remove older audio, and the feed cannot guarantee their continued availability. Some podcast apps retain older items locally.
 - GitHub may automatically disable scheduled workflows after 60 days of repository inactivity in public repositories. Re-enable from Actions if needed. See https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows.
-
-## Configure episode count
-
-- Permanent setting: **Settings → Secrets and variables → Actions → Variables → New repository variable**. Name it `EPISODE_COUNT` and set a positive integer (for example `5`). Daily, push-triggered and manual runs without an override use this variable; if unset, the default is `3`.
-- One-time override: **Actions → Update and publish Do Re Mikro RSS → Run workflow**. Enter a positive integer in `episode_count` or leave it blank to use the repository setting. The next scheduled run reverts to the repository setting.
-- Locally, pass `--episodes N` to `update_feed.py` (default `3`).
-- The count is exact, not an archive search: if fewer dated episodes are listed on the BR homepage, the update fails and keeps the last working feed. Reduce the count if necessary.
 
 ## Test locally
 
 ```sh
 python -m pip install -r requirements.txt
 python -m unittest discover -s tests -v
-python update_feed.py --feed-url https://YOUR-USERNAME.github.io/doremikro-rss/feed.xml --episodes 3
+python update_feed.py --feed-url https://YOUR-USERNAME.github.io/doremikro-rss/feed.xml
 ```
 
 The unit tests use synthetic HTML and mock HTTP responses, not live BR requests. The first GitHub Actions run is the live integration test. The generated file is `site/feed.xml` and is not bundled as a seed because the original static feed had estimated enclosure sizes.
 
-Troubleshooting: open the failed run in Actions and inspect the **Fetch and validate latest episodes** step. If you see a Pages permission error, ensure Pages uses GitHub Actions. If the commit step fails with permission denied, verify repo policy allows the workflow's `contents: write` permission and bot commits to `main`.
+Troubleshooting: open the failed run in Actions and inspect the **Fetch and validate three latest episodes** step. If you see a Pages permission error, ensure Pages uses GitHub Actions. If the commit step fails with permission denied, verify repo policy allows the workflow's `contents: write` permission and bot commits to `main`.

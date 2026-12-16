@@ -1,14 +1,8 @@
 name: Update and publish Do Re Mikro RSS
 on:
   workflow_dispatch:
-    inputs:
-      episode_count:
-        description: 'Number of episodes (blank = repository default)'
-        required: false
-        type: string
-        default: ''
   schedule:
-    - cron: '23 5 * * *'
+    - cron: '23 5,17 * * *'
   push:
     branches: [main]
     paths:
@@ -42,11 +36,10 @@ jobs:
         id: pages
       - run: python -m pip install -r requirements.txt
       - run: python -m unittest discover -s tests -v
-      - name: Fetch and validate latest episodes
+      - name: Fetch and validate three latest episodes
         env:
           BASE_URL: ${{ steps.pages.outputs.base_url }}
-          EPISODE_COUNT: ${{ inputs.episode_count || vars.EPISODE_COUNT || '3' }}
-        run: python update_feed.py --feed-url "${BASE_URL%/}/feed.xml" --episodes "$EPISODE_COUNT"
+        run: python update_feed.py --feed-url "${BASE_URL%/}/feed.xml"
       - name: Save feed in repository when changed
         run: |
           git config user.name 'github-actions[bot]'
